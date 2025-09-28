@@ -17,6 +17,7 @@ import { Toaster } from "@/components/ui/toaster";
 export const metadata: Metadata = {
   title: 'MindBloom',
   description: 'Your AI-powered companion for emotional wellbeing.',
+  manifest: '/manifest.json',
 };
 
 export default function RootLayout({
@@ -33,6 +34,7 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&display=swap"
           rel="stylesheet"
         />
+        <meta name="theme-color" content="#f0eefc" />
       </head>
       <body className="font-body antialiased">
         <SidebarProvider>
