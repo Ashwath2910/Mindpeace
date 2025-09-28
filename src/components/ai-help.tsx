@@ -19,7 +19,12 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Form, FormControl, FormField, FormItem } from './ui/form';
 import { cn } from '@/lib/utils';
-import { Tooltip, TooltipContent, TooltipTrigger } from './ui/tooltip';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from './ui/tooltip';
 
 type AIHelpProps = {
   featureName: string;
@@ -47,6 +52,7 @@ export function AIHelp({ featureName }: AIHelpProps) {
 
   const getInitialGuidance = React.useCallback(async () => {
     setIsLoading(true);
+    setMessages([]);
     try {
       const response = await featureGuidance({ featureName, chatHistory: [] });
       setMessages([{ role: 'bot', content: response.guidance }]);
@@ -125,20 +131,24 @@ export function AIHelp({ featureName }: AIHelpProps) {
           <span className="font-headline text-primary/90">Your AI Guide</span>
         </div>
         <div className="flex items-center gap-2">
-           <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-7"
-                onClick={handleNewChat}
-                disabled={isLoading}
-              >
-                <RefreshCw className={cn("size-4", isLoading && 'animate-spin')} />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>New Chat</TooltipContent>
-          </Tooltip>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="size-7"
+                  onClick={handleNewChat}
+                  disabled={isLoading}
+                >
+                  <RefreshCw
+                    className={cn('size-4', isLoading && 'animate-spin')}
+                  />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>New Chat</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
           <span className="text-sm text-muted-foreground">
             {isOpen ? 'Collapse' : 'Expand'}
           </span>
@@ -155,18 +165,18 @@ export function AIHelp({ featureName }: AIHelpProps) {
           ref={scrollAreaRef}
         >
           {isLoading && messages.length === 0 ? (
-             <div className="flex items-start gap-3">
-             <Avatar className="border">
-               {botAvatar && <AvatarImage src={botAvatar.imageUrl} />}
-               <AvatarFallback>
-                 <Icons.logo className="size-5" />
-               </AvatarFallback>
-             </Avatar>
-             <div className="p-3 rounded-lg max-w-md bg-background/50 rounded-tl-none">
-               <Loader2 className="animate-spin text-primary size-5" />
-             </div>
-           </div>
-          ): (
+            <div className="flex items-start gap-3">
+              <Avatar className="border">
+                {botAvatar && <AvatarImage src={botAvatar.imageUrl} />}
+                <AvatarFallback>
+                  <Icons.logo className="size-5" />
+                </AvatarFallback>
+              </Avatar>
+              <div className="p-3 rounded-lg max-w-md bg-background/50 rounded-tl-none">
+                <Loader2 className="animate-spin text-primary size-5" />
+              </div>
+            </div>
+          ) : (
             messages.map((message, index) => (
               <div
                 key={index}
@@ -191,7 +201,9 @@ export function AIHelp({ featureName }: AIHelpProps) {
                       : 'bg-primary/10 rounded-tr-none'
                   )}
                 >
-                  <p className="text-sm text-foreground/80 whitespace-pre-wrap">{message.content}</p>
+                  <p className="text-sm text-foreground/80 whitespace-pre-wrap">
+                    {message.content}
+                  </p>
                 </div>
               </div>
             ))
@@ -232,7 +244,11 @@ export function AIHelp({ featureName }: AIHelpProps) {
                   </FormItem>
                 )}
               />
-              <Button type="submit" size="icon" disabled={isLoading || isChatLoading}>
+              <Button
+                type="submit"
+                size="icon"
+                disabled={isLoading || isChatLoading}
+              >
                 <Send className="h-4 w-4" />
                 <span className="sr-only">Send</span>
               </Button>
