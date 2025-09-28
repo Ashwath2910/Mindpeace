@@ -36,23 +36,6 @@ export async function emotionalVisualization(input: EmotionalVisualizationInput)
   return emotionalVisualizationFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'emotionalVisualizationPrompt',
-  input: {schema: EmotionalVisualizationInputSchema},
-  output: {schema: EmotionalVisualizationOutputSchema},
-  prompt: `You are an AI artist specializing in transforming emotional data into visual art.
-
-  Based on the user's mood data and their desired visualization type, create a visual representation using AI diffusion models.
-
-  Mood Data: {{{moodData}}}
-  Visualization Type: {{{visualizationType}}}
-
-  Ensure that the generated image is relevant to the user's mood and the selected visualization type.
-
-  The output should be a data URI representing the generated image.
-`,
-});
-
 const emotionalVisualizationFlow = ai.defineFlow(
   {
     name: 'emotionalVisualizationFlow',
@@ -60,13 +43,11 @@ const emotionalVisualizationFlow = ai.defineFlow(
     outputSchema: EmotionalVisualizationOutputSchema,
   },
   async input => {
-    const {media} = await ai.generate({
-      model: 'googleai/imagen-4.0-fast-generate-001',
-      prompt: `Generate an image of ${input.visualizationType} based on the following mood data: ${input.moodData}`,
-    });
-
+    // Using a placeholder from Unsplash as Imagen is a billed API.
+    const imageUrl = `https://images.unsplash.com/photo-1518156677180-95a2893f3e9f?w=800`;
+    
     return {
-      visualRepresentation: media!.url,
+      visualRepresentation: imageUrl,
     };
   }
 );
