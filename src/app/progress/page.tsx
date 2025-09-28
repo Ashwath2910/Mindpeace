@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/chart';
 import { PageHeader } from '@/components/page-header';
 import { endOfMonth, startOfMonth, eachDayOfInterval, format } from 'date-fns';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const generateChartData = () => {
   const today = new Date();
@@ -37,8 +38,6 @@ const generateChartData = () => {
   }));
 };
 
-const chartData = generateChartData();
-
 const chartConfig = {
   moodScore: {
     label: 'Mood Score',
@@ -47,6 +46,13 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export default function ProgressPage() {
+  const [chartData, setChartData] = React.useState<any[] | null>(null);
+
+  React.useEffect(() => {
+    // Generate data on the client side to avoid hydration mismatch
+    setChartData(generateChartData());
+  }, []);
+
   return (
     <div className="space-y-8">
       <PageHeader
@@ -61,47 +67,51 @@ export default function ProgressPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <ChartContainer config={chartConfig} className="h-[400px] w-full">
-            <LineChart
-              data={chartData}
-              margin={{ top: 5, right: 20, left: -10, bottom: 5 }}
-            >
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis
-                dataKey="date"
-                tickLine={false}
-                axisLine={false}
-                tickMargin={10}
-                tickFormatter={(value, index) => {
-                    if (chartData.length > 14 && index % 2 !== 0) return "";
-                    return value;
-                }}
-              />
-              <YAxis
-                domain={[0, 10]}
-                tickLine={false}
-                axisLine={false}
-                tickMargin={10}
-              />
-              <Tooltip
-                cursor={false}
-                content={<ChartTooltipContent indicator="dot" />}
-              />
-              <Line
-                dataKey="moodScore"
-                type="natural"
-                stroke="var(--color-moodScore)"
-                strokeWidth={3}
-                dot={{
-                  fill: 'var(--color-moodScore)',
-                  r: 4,
-                }}
-                activeDot={{
-                  r: 6,
-                }}
-              />
-            </LineChart>
-          </ChartContainer>
+          {chartData ? (
+            <ChartContainer config={chartConfig} className="h-[400px] w-full">
+              <LineChart
+                data={chartData}
+                margin={{ top: 5, right: 20, left: -10, bottom: 5 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                <XAxis
+                  dataKey="date"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={10}
+                  tickFormatter={(value, index) => {
+                      if (chartData.length > 14 && index % 2 !== 0) return "";
+                      return value;
+                  }}
+                />
+                <YAxis
+                  domain={[0, 10]}
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={10}
+                />
+                <Tooltip
+                  cursor={false}
+                  content={<ChartTooltipContent indicator="dot" />}
+                />
+                <Line
+                  dataKey="moodScore"
+                  type="natural"
+                  stroke="var(--color-moodScore)"
+                  strokeWidth={3}
+                  dot={{
+                    fill: 'var(--color-moodScore)',
+                    r: 4,
+                  }}
+                  activeDot={{
+                    r: 6,
+                  }}
+                />
+              </LineChart>
+            </ChartContainer>
+          ) : (
+            <Skeleton className="h-[400px] w-full" />
+          )}
         </CardContent>
       </Card>
     </div>
