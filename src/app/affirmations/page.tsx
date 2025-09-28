@@ -26,6 +26,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2, Sparkles, Wand2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { AIHelp } from '@/components/ai-help';
 
 const formSchema = z.object({
   journalEntries: z
@@ -70,6 +71,8 @@ export default function AffirmationsPage() {
         title="Personalized Affirmations"
         description="Harness the power of your own words. Paste entries from your journal, and let our AI craft affirmations tailored to your experience, helping you reframe your thoughts."
       />
+      
+      <AIHelp featureName="Personalized Affirmations" />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="lg:col-span-1">

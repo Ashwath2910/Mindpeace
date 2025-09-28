@@ -23,6 +23,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { cn } from '@/lib/utils';
 import { Icons } from '@/components/icons';
+import { AIHelp } from '@/components/ai-help';
 
 const formSchema = z.object({
   userInput: z.string().min(1, 'Message cannot be empty.'),
@@ -92,7 +93,8 @@ export default function GuidePage() {
         title="Your Inner Guide"
         description="A safe space to explore your thoughts. Your AI companion is here to listen and offer gentle guidance."
       />
-      <Card className="flex-1 flex flex-col">
+      <AIHelp featureName="Inner Guide" />
+      <Card className="flex-1 flex flex-col mt-8">
         <CardContent className="flex-1 flex flex-col p-0">
           <ScrollArea className="flex-1 p-6" ref={scrollAreaRef}>
             <div className="space-y-6">

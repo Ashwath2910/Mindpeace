@@ -25,6 +25,7 @@ import {
 import { PageHeader } from '@/components/page-header';
 import { endOfMonth, startOfMonth, eachDayOfInterval, format } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
+import { AIHelp } from '@/components/ai-help';
 
 const generateChartData = () => {
   const today = new Date();
@@ -59,6 +60,7 @@ export default function ProgressPage() {
         title="Your Progress"
         description="Observe the beautiful patterns of your emotional journey. This chart visualizes your mood trends over the current month, helping you recognize growth and cycles."
       />
+      <AIHelp featureName="Progress Tracking" />
       <Card>
         <CardHeader>
           <CardTitle className="font-headline">Monthly Mood Trend</CardTitle>

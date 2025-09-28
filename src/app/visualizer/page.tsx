@@ -36,6 +36,7 @@ import {
 } from '@/components/ui/select';
 import { Loader2, Wand2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { AIHelp } from '@/components/ai-help';
 
 const formSchema = z.object({
   moodData: z
@@ -83,6 +84,7 @@ export default function VisualizerPage() {
         title="Emotional Visualization"
         description="Transform your feelings into a unique piece of art. Describe your current emotional state and let our AI create a visual masterpiece that reflects your inner world."
       />
+      <AIHelp featureName="Emotional Visualization" />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="lg:col-span-1">
@@ -126,8 +128,7 @@ export default function VisualizerPage() {
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select a style" />
-                            </SelectTrigger>
-                          </FormControl>
+                            </SelectTrigger>                          </FormControl>
                           <SelectContent>
                             <SelectItem value="abstract art">
                               Abstract Art

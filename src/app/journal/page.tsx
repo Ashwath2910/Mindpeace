@@ -26,6 +26,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2, Smile, Sparkles } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { AIHelp } from '@/components/ai-help';
 
 const formSchema = z.object({
   entry: z.string().min(10, 'Please share a little more about your day.'),
@@ -64,6 +65,7 @@ export default function JournalPage() {
         title="Daily Journal"
         description="Write down your thoughts and feelings. Our AI will help you understand your mood and offer a moment of reflection."
       />
+      <AIHelp featureName="Daily Journal" />
 
       <Card>
         <CardHeader>

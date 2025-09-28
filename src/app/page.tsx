@@ -1,3 +1,6 @@
+
+'use client';
+
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -18,6 +21,7 @@ import {
 import { PageHeader } from '@/components/page-header';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
+import { AIHelp } from '@/components/ai-help';
 
 const features = [
   {
@@ -61,6 +65,7 @@ export default function DashboardPage() {
         title="Welcome to your Inner World"
         description="Your journey to self-discovery and emotional well-being starts here. What would you like to explore today?"
       />
+      <AIHelp featureName="Dashboard" />
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {features.map((feature) => (
