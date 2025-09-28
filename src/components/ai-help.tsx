@@ -122,14 +122,13 @@ export function AIHelp({ featureName }: AIHelpProps) {
       onOpenChange={setIsOpen}
       className="rounded-lg border bg-accent/30"
     >
-      <CollapsibleTrigger
-        className="flex w-full items-center justify-between p-4"
-        suppressHydrationWarning
-      >
-        <div className="flex items-center gap-3">
-          <Lightbulb className="size-5 text-primary" />
-          <span className="font-headline text-primary/90">Your AI Guide</span>
-        </div>
+      <div className="flex w-full items-center justify-between p-4">
+        <CollapsibleTrigger asChild>
+           <button className="flex items-center gap-3" suppressHydrationWarning>
+            <Lightbulb className="size-5 text-primary" />
+            <span className="font-headline text-primary/90">Your AI Guide</span>
+          </button>
+        </CollapsibleTrigger>
         <div className="flex items-center gap-2">
           <TooltipProvider>
             <Tooltip>
@@ -149,16 +148,20 @@ export function AIHelp({ featureName }: AIHelpProps) {
               <TooltipContent>New Chat</TooltipContent>
             </Tooltip>
           </TooltipProvider>
-          <span className="text-sm text-muted-foreground">
-            {isOpen ? 'Collapse' : 'Expand'}
-          </span>
-          <ChevronDown
-            className={`h-5 w-5 text-muted-foreground transition-transform ${
-              isOpen ? 'rotate-180' : ''
-            }`}
-          />
+           <CollapsibleTrigger asChild>
+            <button className="flex items-center gap-2" suppressHydrationWarning>
+              <span className="text-sm text-muted-foreground">
+                {isOpen ? 'Collapse' : 'Expand'}
+              </span>
+              <ChevronDown
+                className={`h-5 w-5 text-muted-foreground transition-transform ${
+                  isOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+          </CollapsibleTrigger>
         </div>
-      </CollapsibleTrigger>
+      </div>
       <CollapsibleContent>
         <div
           className="max-h-72 overflow-y-auto p-4 pt-0 space-y-4"
