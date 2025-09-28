@@ -13,6 +13,10 @@ import {z} from 'genkit';
 
 const FeatureGuidanceInputSchema = z.object({
   featureName: z.string().describe('The name of the feature to get guidance for.'),
+  chatHistory: z.array(z.object({
+    role: z.enum(['user', 'bot']),
+    content: z.string(),
+  })).optional().describe('The chat history between the user and the bot.')
 });
 export type FeatureGuidanceInput = z.infer<typeof FeatureGuidanceInputSchema>;
 
@@ -35,8 +39,14 @@ const prompt = ai.definePrompt({
 
 The user is on the "{{featureName}}" page.
 
-Provide a short (1-2 sentences) tip or guidance on what they can do here. The tone should be gentle and supportive.
-`,
+Your initial response should be a short (1-2 sentences) tip or guidance on what they can do here. The tone should be gentle and supportive. If there is chat history, continue the conversation, keeping responses concise and helpful.
+
+Chat History:
+{{#each chatHistory}}
+  {{#ifEquals role "user"}}User:{{else}}Bot:{{/ifEquals}} {{content}}
+{{/each}}
+
+New Response:`,
 });
 
 const featureGuidanceFlow = ai.defineFlow(

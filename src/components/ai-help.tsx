@@ -2,9 +2,11 @@
 'use client';
 
 import * as React from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { featureGuidance } from '@/ai/flows/feature-guidance';
-import { Lightbulb, ChevronDown } from 'lucide-react';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Lightbulb, ChevronDown, Send, Loader2 } from 'lucide-react';
 import {
   Collapsible,
   CollapsibleContent,
@@ -13,44 +15,101 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Icons } from './icons';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { Form, FormControl, FormField, FormItem } from './ui/form';
+import { cn } from '@/lib/utils';
 
 type AIHelpProps = {
   featureName: string;
 };
 
+type Message = {
+  role: 'user' | 'bot';
+  content: string;
+};
+
+const formSchema = z.object({
+  userInput: z.string().min(1, 'Message cannot be empty.'),
+});
+
 export function AIHelp({ featureName }: AIHelpProps) {
-  const [guidance, setGuidance] = React.useState<string | null>(null);
+  const [messages, setMessages] = React.useState<Message[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const [isOpen, setIsOpen] = React.useState(true);
+  const scrollAreaRef = React.useRef<HTMLDivElement>(null);
 
   const botAvatar = PlaceHolderImages.find(
     (img) => img.id === 'chatbot-avatar'
   );
 
   React.useEffect(() => {
-    async function getGuidance() {
+    async function getInitialGuidance() {
       setIsLoading(true);
       try {
         const response = await featureGuidance({ featureName });
-        setGuidance(response.guidance);
+        setMessages([{ role: 'bot', content: response.guidance }]);
       } catch (error) {
         console.error('Failed to get AI guidance:', error);
-        setGuidance('Your AI assistant is currently unavailable.');
+        setMessages([
+          {
+            role: 'bot',
+            content: 'Your AI assistant is currently unavailable.',
+          },
+        ]);
       } finally {
         setIsLoading(false);
       }
     }
-    getGuidance();
+    getInitialGuidance();
   }, [featureName]);
+
+  React.useEffect(() => {
+    if (scrollAreaRef.current) {
+      scrollAreaRef.current.scrollTop = scrollAreaRef.current.scrollHeight;
+    }
+  }, [messages]);
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: { userInput: '' },
+  });
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    const userMessage: Message = { role: 'user', content: values.userInput };
+    const newMessages = [...messages, userMessage];
+    setMessages(newMessages);
+    form.reset();
+    setIsLoading(true);
+
+    try {
+      const response = await featureGuidance({
+        featureName,
+        chatHistory: newMessages,
+      });
+      const botMessage: Message = { role: 'bot', content: response.guidance };
+      setMessages((prev) => [...prev, botMessage]);
+    } catch (e) {
+      const errorMessage: Message = {
+        role: 'bot',
+        content:
+          'I seem to be having trouble connecting. Please try again in a moment.',
+      };
+      setMessages((prev) => [...prev, errorMessage]);
+      console.error(e);
+    } finally {
+      setIsLoading(false);
+    }
+  }
 
   return (
     <Collapsible
       open={isOpen}
       onOpenChange={setIsOpen}
-      className="rounded-lg border bg-accent/30 p-4"
+      className="rounded-lg border bg-accent/30"
     >
       <CollapsibleTrigger
-        className="flex w-full items-center justify-between"
+        className="flex w-full items-center justify-between p-4"
         suppressHydrationWarning
       >
         <div className="flex items-center gap-3">
@@ -68,24 +127,80 @@ export function AIHelp({ featureName }: AIHelpProps) {
           />
         </div>
       </CollapsibleTrigger>
-      <CollapsibleContent className="pt-4">
-        <div className="flex items-start gap-3">
-          <Avatar className="border">
-            {botAvatar && <AvatarImage src={botAvatar.imageUrl} />}
-            <AvatarFallback>
-              <Icons.logo className="size-5" />
-            </AvatarFallback>
-          </Avatar>
-          <div className="mt-1 rounded-lg rounded-tl-none bg-background/50 p-3">
-            {isLoading ? (
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-[250px]" />
-                <Skeleton className="h-4 w-[200px]" />
+      <CollapsibleContent>
+        <div
+          className="max-h-72 overflow-y-auto p-4 pt-0 space-y-4"
+          ref={scrollAreaRef}
+        >
+          {messages.map((message, index) => (
+            <div
+              key={index}
+              className={cn(
+                'flex items-start gap-3',
+                message.role === 'user' && 'justify-end'
+              )}
+            >
+              {message.role === 'bot' && (
+                <Avatar className="border">
+                  {botAvatar && <AvatarImage src={botAvatar.imageUrl} />}
+                  <AvatarFallback>
+                    <Icons.logo className="size-5" />
+                  </AvatarFallback>
+                </Avatar>
+              )}
+              <div
+                className={cn(
+                  'p-3 rounded-lg max-w-md',
+                  message.role === 'bot'
+                    ? 'bg-background/50 rounded-tl-none'
+                    : 'bg-primary/10 rounded-tr-none'
+                )}
+              >
+                <p className="text-sm text-foreground/80 whitespace-pre-wrap">{message.content}</p>
               </div>
-            ) : (
-              <p className="text-foreground/80">{guidance}</p>
-            )}
-          </div>
+            </div>
+          ))}
+          {isLoading && messages.length > 0 && (
+            <div className="flex items-start gap-3">
+              <Avatar className="border">
+                {botAvatar && <AvatarImage src={botAvatar.imageUrl} />}
+                <AvatarFallback>
+                  <Icons.logo className="size-5" />
+                </AvatarFallback>
+              </Avatar>
+              <div className="p-3 rounded-lg max-w-md bg-background/50 rounded-tl-none">
+                <Loader2 className="animate-spin text-primary size-5" />
+              </div>
+            </div>
+          )}
+        </div>
+        <div className="p-4 border-t bg-accent/50">
+          <Form {...form}>
+            <form
+              onSubmit={form.handleSubmit(onSubmit)}
+              className="flex items-center gap-2"
+            >
+              <FormField
+                control={form.control}
+                name="userInput"
+                render={({ field }) => (
+                  <FormItem className="flex-1">
+                    <FormControl>
+                      <Input
+                        placeholder="Ask a question..."
+                        autoComplete="off"
+                        {...field}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+              <Button type="submit" size="icon" disabled={isLoading}>
+                <Send className="h-4 w-4" />
+                <span className="sr-only">Send</span>
+              </Button>
+            </form>
+          </Form>
         </div>
       </CollapsibleContent>
     </Collapsible>
