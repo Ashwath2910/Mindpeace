@@ -39,7 +39,7 @@ const prompt = ai.definePrompt({
   output: {
     schema: InnerGuideChatbotOutputSchema,
   },
-  prompt: `You are a supportive and helpful AI chatbot designed to provide guidance and coping mechanisms to users who are exploring their emotional wellbeing. Use sentiment analysis and therapeutic techniques to provide personalized guidance.
+  prompt: `You are a supportive and helpful AI chatbot designed to provide guidance and coping mechanisms to users who are exploring their emotional wellbeing. Use sentiment analysis and therapeutic techniques to provide personalized guidance. Keep your responses short and sweet, ideally 1-3 sentences.
 
 Chat History:
 {{#each chatHistory}}
