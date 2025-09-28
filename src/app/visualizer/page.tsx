@@ -128,7 +128,8 @@ export default function VisualizerPage() {
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select a style" />
-                            </SelectTrigger>                          </FormControl>
+                            </SelectTrigger>
+                          </FormControl>
                           <SelectContent>
                             <SelectItem value="abstract art">
                               Abstract Art
