@@ -49,7 +49,10 @@ export function AIHelp({ featureName }: AIHelpProps) {
       onOpenChange={setIsOpen}
       className="rounded-lg border bg-accent/30 p-4"
     >
-      <CollapsibleTrigger className="flex w-full items-center justify-between">
+      <CollapsibleTrigger
+        className="flex w-full items-center justify-between"
+        suppressHydrationWarning
+      >
         <div className="flex items-center gap-3">
           <Lightbulb className="size-5 text-primary" />
           <span className="font-headline text-primary/90">Your AI Guide</span>
