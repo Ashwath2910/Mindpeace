@@ -42,12 +42,31 @@ const emotionalVisualizationFlow = ai.defineFlow(
     inputSchema: EmotionalVisualizationInputSchema,
     outputSchema: EmotionalVisualizationOutputSchema,
   },
-  async input => {
-    // Using a placeholder from Unsplash as Imagen is a billed API.
-    const imageUrl = `https://images.unsplash.com/photo-1518156677180-95a2893f3e9f?w=800`;
-    
-    return {
-      visualRepresentation: imageUrl,
-    };
+  async (input) => {
+    try {
+      const {media} = await ai.generate({
+        model: 'googleai/gemini-2.5-flash-image-preview',
+        prompt: `Generate a piece of ${input.visualizationType} that visually represents the following mood: ${input.moodData}`,
+        config: {
+          responseModalities: ['IMAGE'],
+        },
+      });
+      if (!media || !media.url) {
+        throw new Error('No image was generated.');
+      }
+      return {
+        visualRepresentation: media.url,
+      };
+    } catch (e: any) {
+      console.error(
+        'Error generating emotional visualization. Using placeholder.',
+        e
+      );
+      // Fallback to a placeholder image if the generation fails
+      const fallbackImageUrl = `https://images.unsplash.com/photo-1518156677180-95a2893f3e9f?w=800`;
+      return {
+        visualRepresentation: fallbackImageUrl,
+      };
+    }
   }
 );

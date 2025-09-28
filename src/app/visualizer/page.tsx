@@ -71,7 +71,7 @@ export default function VisualizerPage() {
       const response = await emotionalVisualization(values);
       setResult(response);
     } catch (e) {
-      setError('Failed to generate visualization. Please try again.');
+      setError('An error occurred while generating the visualization. The AI service may be temporarily unavailable. Please try again later.');
       console.error(e);
     } finally {
       setIsLoading(false);
